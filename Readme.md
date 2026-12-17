@@ -1,95 +1,96 @@
 # PLC Studio AI
 
 > **Make software fast again.**  
-> Eine ultraschnelle, native Engineering-IDE & lizenzfreie HMI-Plattform für die Industrieautomatisierung – entwickelt für 20+ Jahre Langlebigkeit, herstellerunabhängige Erweiterbarkeit und nahtlose KI-Workflows.
+> An ultra-fast, native engineering IDE & license-free HMI platform for industrial automation – built for 20+ years of longevity, vendor-independent extensibility, and seamless AI workflows.
 
-Siehe Diskussions Thread dazu im deutschen SPS-Forum:
-https://www.sps-forum.de/threads/comunity-projekt-s7-programmier-tool.122234/
----
-
-## 1. Vision & Grundprinzipien
-
-**PLC Studio AI** ersetzt nicht die herstellerspezifische Hardware-Konfiguration oder Firmware-Compiler, sondern bildet eine rasend schnelle, versions- und herstellerunabhängige Engineering-, KI- und HMI-Schicht davor:
-
-* **AI-First Datenformat:** Statt aufgeblähter, proprietärer XML-Dateien verwaltet **PLC Studio AI** den gesamten Programmcode (`ST/SCL`, `DB`, `UDT` und `KOP/FUP`) in einem maximal kompakten, textbasierten Format – optimiert für geringe Token-Kosten, präzise KI-Codegenerierung und saubere Git-Diffs.
-* **Classic-AWL als Zwischenschicht:** KOP- und FUP-Netzwerke werden intern in eine 1:1 an **Step-7-Classic-AWL** angelehnte Textform übersetzt (sofort lesbar für SPS-Programmierer und hochpräzise für LLMs).
-* **Pluggable Export- & Sync-Layer:** Austauschbare Konverter-Module übersetzen den abstrakten Syntaxbaum (AST) in das jeweilige Zielsystem:
-  * *Modul 1 (Start):* **SimaticML-XML** (für Siemens TIA Portal V16–V21+, inkl. optionaler Openness-CLI-Bridge).
-  * *Ausblick:* **PLCopen XML** (für Codesys-basierte Steuerungen) sowie direkte Code-Generatoren für eigene Steuerungshersteller.
-* **Lizenzfreie HMI & Online-Diagnose:** Auf Basis der Architektur von **PascalSCADA** und austauschbaren **C-Protokolltreibern** (z. B. `S7commPlus`, `Modbus`, `OPC UA`) entsteht ein gemeinsamer Variablenhaushalt für Live-Debugging und eigene HMI-Masken unter Windows & Linux.
-* **Native KI-Integration (Cloud & Lokal):** Eine schlanke, offene REST/JSON-Schnittstelle bindet sowohl Cloud-LLMs als auch lokale Modelle (z. B. via *Ollama* oder *llama.cpp* für Offline-Inbetriebnahmen und Geheimschutz-Projekte) direkt mit automatischem UDT-/DB-Kontext ein.
+See the discussion thread in the German PLC forum (SPS-Forum):  
+https://sps-forum.de
 
 ---
 
-## 2. Tech-Stack & Architektur
+## 1. Vision & Core Principles
 
-Das System folgt dem Prinzip **"Data-Oriented Design"** und trennt Kernlogik, Zielsystem-Exporter, Kommunikations-Treiber, KI-Anbindung und Oberfläche strikt voneinander:
+**PLC Studio AI** does not replace vendor-specific hardware configuration or firmware compilers. Instead, it provides a blazingly fast, version- and vendor-independent engineering, AI, and HMI layer on top:
 
-1. **Hauptanwendung & GUI (`Lazarus / Free Pascal LCL`):**
-   * Native Kompilierung ohne externe Runtimes (.NET, JVM, Electron) für Windows und Linux.
-   * Syntax nahe an **IEC 61131-3 ST / SCL** und **Delphi** – sofort lesbar für Automatisierer.
-2. **Protokoll- & Target-Bibliotheken (`C`):**
-   * Externe Treiber (z. B. `s7commplus.dll` / `.so`) und zukünftige Target-Compiler werden in reinem C (C11) mit sauberer C-ABI (`cdecl`) entwickelt.
-3. **Hersteller-Bridges (optional, isoliert):**
-   * Falls eine Hersteller-API eine bestimmte Laufzeitumgebung erzwingt (wie .NET bei TIA Openness), wird diese in ein winziges, austauschbares CLI-Tool (`TiaBridge.exe`) ausgelagert, sodass der Kern von **PLC Studio AI** komplett frei von Runtime-Abhängigkeiten bleibt.
+* **AI-First Data Format:** Instead of bloated, proprietary XML files, **PLC Studio AI** manages all program code (`ST/SCL`, `DB`, `UDT`, and `LAD/FBD`) in a maximally compact, text-based format – optimized for low token costs, accurate AI code generation, and clean Git diffs.
+* **Classic STL (AWL) as an Intermediate Layer:** Ladder (`LAD`) and Function Block Diagram (`FBD`) networks are internally translated into a compact text representation modeled 1:1 after **Step 7 Classic STL (AWL)** – immediately readable by PLC programmers and highly accurate for LLMs.
+* **Pluggable Export & Sync Layer:** Interchangeable converter modules translate the Abstract Syntax Tree (AST) into the respective target system:
+  * *Module 1 (Initial):* **SimaticML XML** (for Siemens TIA Portal V16–V21+, including an optional Openness CLI bridge).
+  * *Outlook:* **PLCopen XML** (for Codesys-based controllers) as well as direct code generators for custom PLC manufacturers.
+* **License-Free HMI & Online Diagnostics:** Building upon the architecture of **PascalSCADA** and interchangeable **C protocol drivers** (e.g., `S7commPlus`, `Modbus`, `OPC UA`), it provides a unified tag database for live debugging and custom HMI screens on Windows & Linux.
+* **Native AI Integration (Cloud & Local):** A lightweight, open REST/JSON interface connects both cloud LLMs and local models (e.g., via *Ollama* or *llama.cpp* for offline commissioning and NDA/air-gapped projects) directly with automatic UDT/DB context injection.
 
-### Verzeichnisstruktur
+---
+
+## 2. Tech Stack & Architecture
+
+The system follows the principles of **"Data-Oriented Design"** and strictly separates core logic, target exporters, communication drivers, AI integration, and the user interface:
+
+1. **Main Application & GUI (`Lazarus / Free Pascal LCL`):**
+   * Native compilation with zero external runtimes (.NET, JVM, Electron) for Windows and Linux.
+   * Syntax close to **IEC 61131-3 ST / SCL** and **Delphi** – immediately readable by automation engineers.
+2. **Protocol & Target Libraries (`C`):**
+   * External drivers (e.g., `s7commplus.dll` / `.so`) and future target compilers are developed in pure C (C11) with a clean C-ABI (`cdecl`).
+3. **Vendor Bridges (Optional, Isolated):**
+   * If a vendor API enforces a specific runtime environment (such as .NET for TIA Openness), it is isolated into a tiny, replaceable CLI helper (`TiaBridge.exe`), keeping the core of **PLC Studio AI** completely free of runtime dependencies.
+
+### Directory Structure
 
 ```text
 plc-studio-ai/
 ├── src/
-│   ├── core/                  # Hersteller- & UI-freie Kernlogik (Pascal-Subset)
-│   │   ├── uLogicAst.pas      # Flache Datenstrukturen (Records) für Netzwerke
-│   │   ├── uAwlParser.pas     # Parser: Classic-AWL <-> AST
-│   │   ├── uProjectModel.pas  # Verwaltung von ST/SCL, DBs, UDTs & Tags
-│   │   └── exporters/         # Zielsystem-Exporter (AST -> Zielformat)
-│   │       └── uSimaticML.pas # Exporter für TIA Portal XML (V16–V21+)
-│   ├── ai/                    # KI-Schnittstelle & Kontext-Builder
-│   │   └── uLlmClient.pas     # OpenAI-kompatible REST-API (Cloud & Ollama)
-│   ├── gui/                   # Lazarus LCL Oberfläche & SynEdit
-│   │   ├── fMain.pas/.lfm     # Hauptfenster, Projektbaum, KI/Git-Panel
-│   │   └── uLadRenderer.pas   # Schnelles KOP/FUP-Rendering auf TCanvas
-│   └── wrappers/              # C-ABI Header-Übersetzungen
-│       └── uDriverApi.pas     # Einheitliche Treiber-Schnittstelle für C-DLLs
-├── drivers/                   # C-Quellcode für Kommunikations-Treiber
+│   ├── core/                  # Vendor- & UI-free core logic (Pascal subset)
+│   │   ├── uLogicAst.pas      # Flat data structures (Records) for networks
+│   │   ├── uAwlParser.pas     # Parser: Classic STL (AWL) <-> AST
+│   │   ├── uProjectModel.pas  # Management of ST/SCL, DBs, UDTs & tags
+│   │   └── exporters/         # Target system exporters (AST -> target format)
+│   │       └── uSimaticML.pas # Exporter for TIA Portal XML (V16–V21+)
+│   ├── ai/                    # AI interface & context builder
+│   │   └── uLlmClient.pas     # OpenAI-compatible REST API (Cloud & Ollama)
+│   ├── gui/                   # Lazarus LCL UI & SynEdit
+│   │   ├── fMain.pas/.lfm     # Main window, project tree, AI/Git panel
+│   │   └── uLadRenderer.pas   # Fast LAD/FBD rendering on TCanvas
+│   └── wrappers/              # C-ABI header translations
+│       └── uDriverApi.pas     # Unified driver interface for C DLLs
+├── drivers/                   # C source code for communication drivers
 │   └── s7commplus/
-├── bridges/                   # Optionale externe CLI-Helfer
+├── bridges/                   # Optional external CLI helpers
 │   └── TiaOpennessBridge/
-├── docs/                      # Spezifikationen & XML-Referenzen
-└── PlcStudioAi.lpi            # Lazarus Projektdatei
+├── docs/                      # Specifications & XML references
+└── PlcStudioAi.lpi            # Lazarus project file
 ```
 
 ---
 
-## 3. Coding-Spezifikation (Für Entwickler & KI-Agenten)
+## 3. Coding Specification (For Developers & AI Agents)
 
-Um maximale Geschwindigkeit, 10+ Jahre Wartbarkeit und eine **1:1-Portierbarkeit durch KI-Agenten** zu gewährleisten, nutzt der gesamte Kern (`src/core/`) bewusst ein **abgespecktes, deterministisches Subset von Free Pascal**:
+To guarantee maximum speed, 10+ years of maintainability, and **1:1 portability by AI agents** (e.g., to C, Odin, or Rust), the entire core (`src/core/`) intentionally uses a **stripped-down, deterministic subset of Free Pascal**:
 
-* **Compiler-Modus:** Jede Unit beginnt mit `{$mode objfpc}{$H+}`.
-* **Flache Datenstrukturen statt tiefer Vererbung:** Nutze `record` und dynamische Arrays (`array of ...`) statt komplexer Klassenhierarchien oder Interfaces. Flache Records entsprechen 1:1 C-Structs.
-* **Prozedurale Logik:** Implementiere Transformationen als klare, zustandslose Funktionen auf diesen Records.
-* **Keine Compiler-Magie:** Verzichte im Kern auf Generics, Operator-Overloading, verschachtelte Prozeduren, RTTI und Exceptions zur Flusssteuerung. Nutze explizite Rückgabewerte (`Boolean` / Fehlercodes).
-* **Strikte UI- & OS-Trennung:** In `src/core/` sind nur `SysUtils`, `Classes` und `laz2_DOM` / `laz2_XMLRead` / `laz2_XMLWrite` erlaubt.
-* **C-ABI an Treibergrenzen:** Alle externen Treiber-Funktionen nutzen `cdecl;` und primitive C-Typen (`Int32`, `UInt32`, `Double`, `PAnsiChar`).
+* **Compiler Mode:** Every unit starts with `{$mode objfpc}{$H+}`.
+* **Flat Data Structures over Deep Inheritance:** Use `record` and dynamic arrays (`array of ...`) instead of complex class hierarchies or interfaces. Flat records map 1:1 to C structs.
+* **Procedural Logic:** Implement transformations as clear, stateless functions operating on these records.
+* **No Compiler Magic:** Avoid generics, operator overloading, nested procedures, RTTI, and exceptions for control flow in the core. Use explicit return values (`Boolean` / error codes).
+* **Strict UI & OS Separation:** Inside `src/core/`, only `SysUtils`, `Classes`, and `laz2_DOM` / `laz2_XMLRead` / `laz2_XMLWrite` are permitted.
+* **C-ABI at Driver Boundaries:** All external driver functions use `cdecl;` and primitive C types (`Int32`, `UInt32`, `Double`, `PAnsiChar`).
 
 ---
 
 ## 4. Roadmap
 
-* [ ] **Phase 1 (Core, Classic-AWL & erster Exporter):**
-  * [ ] Spezifikation des Classic-AWL-Dialekts für KOP/FUP-Netzwerke (`docs/AWL_SPEC.md`).
-  * [ ] `uLogicAst.pas`, `uAwlParser.pas` & erster Exporter `uSimaticML.pas`.
-  * [ ] Lazarus-Editor (`SynEdit`) für ST/SCL, DBs, UDTs und Classic-AWL.
-* [ ] **Phase 2 (Treiber-API & Lizenzfreie HMI):**
-  * [ ] Einheitliche C-Treiber-API (`uDriverApi.pas`) + erster Treiber (`s7commplus`).
-  * [ ] Integration der Tag-Engine & HMI-Komponenten (angelehnt an PascalSCADA).
+* [ ] **Phase 1 (Core, Classic STL & First Exporter):**
+  * [ ] Specification of the Classic STL (AWL) dialect for LAD/FBD networks (`docs/AWL_SPEC.md`).
+  * [ ] `uLogicAst.pas`, `uAwlParser.pas` & first exporter `uSimaticML.pas`.
+  * [ ] Lazarus editor (`SynEdit`) for ST/SCL, DBs, UDTs, and Classic STL.
+* [ ] **Phase 2 (Driver API & License-Free HMI):**
+  * [ ] Unified C driver API (`uDriverApi.pas`) + first driver (`s7commplus`).
+  * [ ] Integration of the tag engine & HMI components (inspired by PascalSCADA).
 * [ ] **Phase 3 (Native AI & Multi-Target):**
-  * [ ] Integrierter KI-Assistent (`uLlmClient.pas` für lokale Modelle via Ollama & Cloud-APIs) mit automatischer Syntax-Prüfung über `uAwlParser`.
-  * [ ] Erweiterung um **PLCopen XML** (Codesys-Ökosystem) und weitere Treiber (Modbus TCP, OPC UA).
+  * [ ] Integrated AI assistant (`uLlmClient.pas` for local models via Ollama & cloud APIs) with automatic syntax validation via `uAwlParser`.
+  * [ ] Expansion to **PLCopen XML** (Codesys ecosystem) and additional drivers (Modbus TCP, OPC UA).
 
 ---
 
-## 5. Mitmachen (Contributing)
+## 5. Contributing
 
-Beiträge aus der Community (Lazarus/Delphi, C-Protokolle, XML-Testing, KI-Workflows) sind herzlich willkommen!  
-Bitte halte dich bei Pull Requests im `src/core/`-Verzeichnis strikt an die oben genannte **Coding-Spezifikation**, damit die Codebasis schlank, schnell und für KI-Agenten leicht analysierbar bleibt.
+Contributions from the community (Lazarus/Delphi, C protocols, XML testing, AI workflows) are warmly welcome!  
+When submitting Pull Requests inside the `src/core/` directory, please adhere strictly to the **Coding Specification** above so the codebase remains lean, fast, and easily analyzable by AI tools.
