@@ -4,7 +4,7 @@
 > An ultra-fast, native engineering IDE & license-free HMI platform for industrial automation – built for 20+ years of longevity, vendor-independent extensibility, and seamless AI workflows.
 
 See the discussion thread in the German PLC forum (SPS-Forum):  
-https://sps-forum.de
+https://www.sps-forum.de/threads/comunity-projekt-s7-programmier-tool.122234/
 
 ---
 
