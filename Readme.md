@@ -1,4 +1,4 @@
-# PLC Studio AI
+# PLC Studio AI - under construction!
 
 > **Make software fast again.**  
 > An ultra-fast, native engineering IDE & license-free HMI platform for industrial automation – built for 20+ years of longevity, vendor-independent extensibility, and seamless AI workflows.
