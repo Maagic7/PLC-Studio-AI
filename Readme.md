@@ -64,7 +64,7 @@ plc-studio-ai/
 
 ## 3. Coding Specification (For Developers & AI Agents)
 
-To guarantee maximum speed, 10+ years of maintainability, and **1:1 portability by AI agents** (e.g., to C, Odin, or Rust), the entire core (`src/core/`) intentionally uses a **stripped-down, deterministic subset of Free Pascal**:
+To guarantee maximum speed, 20+ years of maintainability, and **1:1 portability by AI agents** (e.g., to C, Odin, or Rust), the entire core (`src/core/`) intentionally uses a **stripped-down, deterministic subset of Free Pascal**:
 
 * **Compiler Mode:** Every unit starts with `{$mode objfpc}{$H+}`.
 * **Flat Data Structures over Deep Inheritance:** Use `record` and dynamic arrays (`array of ...`) instead of complex class hierarchies or interfaces. Flat records map 1:1 to C structs.
